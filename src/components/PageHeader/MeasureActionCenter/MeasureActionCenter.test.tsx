@@ -44,6 +44,17 @@ jest.mock("@madie/madie-util", () => ({
   useFeatureFlags: jest.fn().mockReturnValue({
     MeasureReviewStatus: true,
   }),
+  ExportMeasureDialog: ({ open, onExport }) =>
+    open ? (
+      <div>
+        <button onClick={() => onExport("Executable Export")}>
+          Executable Export
+        </button>
+        <button onClick={() => onExport("Publishable Export")}>
+          Publishable Export
+        </button>
+      </div>
+    ) : null,
 }));
 
 // Admin transfer tests moved to MeasureActionCenter.admin.test.tsx
@@ -406,7 +417,7 @@ describe("MeasureActionCenter Component", () => {
     const exportIcon = screen.getByTestId("export-action-btn");
     userEvent.click(exportIcon);
 
-    const exportForPublishingButton = await screen.findByRole("menuitem", {
+    const exportForPublishingButton = await screen.findByRole("button", {
       name: "Publishable Export",
     });
     userEvent.click(exportForPublishingButton);
@@ -434,7 +445,7 @@ describe("MeasureActionCenter Component", () => {
     const exportIcon = screen.getByTestId("export-action-btn");
     userEvent.click(exportIcon);
 
-    const exportButton = await screen.findByRole("menuitem", {
+    const exportButton = await screen.findByRole("button", {
       name: "Executable Export",
     });
     userEvent.click(exportButton);
@@ -446,32 +457,6 @@ describe("MeasureActionCenter Component", () => {
       bundleType: "export",
     });
     expect(event.type).toEqual("export-measure");
-  });
-
-  it("should display discard dialog when a user has unsaved changes", async () => {
-    render(
-      <MeasureActionCenter
-        canEdit={true}
-        measure={draftMeasure}
-        canDelete={false}
-      />
-    );
-    const actionCenterButton = screen.getByLabelText("Measure action center");
-    userEvent.click(actionCenterButton);
-
-    const exportIcon = screen.getByTestId("export-action-btn");
-    userEvent.click(exportIcon);
-
-    const exportForPublishingButton = await screen.findByRole("menuitem", {
-      name: "Publishable Export",
-    });
-
-    userEvent.click(exportForPublishingButton);
-    expect(dispatchEventSpy).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: "export-measure",
-      })
-    );
   });
 
   it("should trigger view-humanreadable event when 'View human readable' action is clicked", () => {
