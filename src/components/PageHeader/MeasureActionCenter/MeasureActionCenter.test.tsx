@@ -44,7 +44,7 @@ jest.mock("@madie/madie-util", () => ({
   useFeatureFlags: jest.fn().mockReturnValue({
     MeasureReviewStatus: true,
   }),
-  ExportMeasureDialog: ({ open, onExport }) =>
+  ExportMeasureDialog: ({ open, onClose, onExport }) =>
     open ? (
       <div>
         <button onClick={() => onExport("Executable Export")}>
@@ -53,6 +53,7 @@ jest.mock("@madie/madie-util", () => ({
         <button onClick={() => onExport("Publishable Export")}>
           Publishable Export
         </button>
+        <button onClick={onClose}>Cancel</button>
       </div>
     ) : null,
 }));
@@ -457,6 +458,24 @@ describe("MeasureActionCenter Component", () => {
       bundleType: "export",
     });
     expect(event.type).toEqual("export-measure");
+  });
+
+  it("closes the export dialog on Cancel without exporting", async () => {
+    render(
+      <MeasureActionCenter
+        canEdit={true}
+        measure={draftMeasure}
+        canDelete={false}
+      />
+    );
+    userEvent.click(screen.getByLabelText("Measure action center"));
+    userEvent.click(screen.getByTestId("export-action-btn"));
+    userEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+
+    expect(
+      screen.queryByRole("button", { name: "Executable Export" })
+    ).not.toBeInTheDocument();
+    expect(dispatchEventSpy).not.toHaveBeenCalled();
   });
 
   it("should trigger view-humanreadable event when 'View human readable' action is clicked", () => {
