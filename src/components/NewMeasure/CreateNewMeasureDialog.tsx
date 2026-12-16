@@ -305,9 +305,9 @@ const CreateNewMeasureDialog = ({ open, onClose }) => {
 
       <Box sx={formRowGapped}>
         <TextField
-          placeholder="eCQM Name"
+          placeholder="Measure Abbreviated Title"
           required
-          label="eCQM Abbreviated Title"
+          label="Measure Abbreviated Title"
           id="ecqmTitle"
           data-testid="ecqm-text-field"
           inputProps={{

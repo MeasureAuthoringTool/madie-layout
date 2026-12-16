@@ -33,8 +33,8 @@ export const MeasureSchemaValidator = Yup.object().shape({
     })
     .max(64, "A Measure CQL Library Name cannot be more than 64 characters."),
   ecqmTitle: Yup.string()
-    .required("eCQM Abbreviated Title is required.")
-    .max(32, "eCQM Abbreviated Title cannot be more than 32 characters."),
+    .required("Measure Abbreviated Title is required.")
+    .max(32, "Measure Abbreviated Title cannot be more than 32 characters."),
   measurementPeriodStart: Yup.date()
     .required("Measurement period start date is required")
     .typeError("Invalid date format. (mm/dd/yyyy)")
