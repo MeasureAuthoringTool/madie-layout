@@ -232,6 +232,13 @@ declare module "@madie/madie-util" {
     prevailOnMount?: boolean
   ): void;
 
+  export function ExportMeasureDialog(props: {
+    open: boolean;
+    measure: Measure;
+    onClose: () => void;
+    onExport: (exportType: string) => void;
+  }): JSX.Element;
+
   export const bootstrap: LifeCycleFn<void>;
   export const mount: LifeCycleFn<void>;
   export const unmount: LifeCycleFn<void>;

@@ -8,9 +8,9 @@ import {
   checkUserCanEdit,
   useUserRoles,
   useFeatureFlags,
+  ExportMeasureDialog,
 } from "@madie/madie-util";
 import ShareAction, { SharedOptions } from "../shareAction/ShareAction";
-import ExportAction from "../exportAction/ExportAction";
 import TransferAction from "../transferAction/TransferAction";
 import ReviewIcon from "../../../icons/ReviewIcon";
 import {
@@ -20,6 +20,7 @@ import {
   History,
   Network,
   Trash2,
+  Upload,
 } from "lucide-react";
 
 interface PropTypes {
@@ -45,6 +46,7 @@ const MeasureActionCenter = (props: PropTypes) => {
   const [open, setOpen] = useState(false);
   const [actions, setActions] = useState<Array<any>>([]);
   const [discardDialogOpen, setDiscardDialogOpen] = useState<boolean>(false);
+  const [exportDialogOpen, setExportDialogOpen] = useState<boolean>(false);
   const [eventToTrigger, setEventToTrigger] = useState<Event | null>(null);
   const userRoles = useUserRoles();
   const featureFlags = useFeatureFlags();
@@ -91,6 +93,19 @@ const MeasureActionCenter = (props: PropTypes) => {
   const onClose = () => {
     setDiscardDialogOpen(false);
     setEventToTrigger(null);
+  };
+
+  const handleExport = (exportType: string) => {
+    setExportDialogOpen(false);
+    const executable = exportType === "Executable Export";
+    handleActionClick(
+      new CustomEvent("export-measure", {
+        detail: {
+          elmErrorSeverity: executable ? "Info" : "Error",
+          bundleType: executable ? "export" : "publish",
+        },
+      })
+    );
   };
 
   const handleActionClick = (event: Event) => {
@@ -144,21 +159,17 @@ const MeasureActionCenter = (props: PropTypes) => {
 
     actions.set("export measure", {
       icon: (
-        <ExportAction
-          isOpen={open}
-          onClick={(exportType: string) => {
-            const bundleType =
-              exportType === "Executable Export" ? "export" : "publish";
-            const elmErrorSeverity =
-              exportType === "Executable Export" ? "Info" : "Error";
-            const event = new CustomEvent("export-measure", {
-              detail: { elmErrorSeverity, bundleType },
-            });
-            handleActionClick(event);
-          }}
-        />
+        <IconButton
+          tabIndex={open ? 0 : -1}
+          aria-label="Export Measure"
+          aria-haspopup="dialog"
+          data-testid="export-action-btn"
+        >
+          <Upload size={20} />
+        </IconButton>
       ),
       name: "Export Measure",
+      onClick: () => setExportDialogOpen(true),
     });
 
     if (canEdit) {
@@ -487,6 +498,12 @@ const MeasureActionCenter = (props: PropTypes) => {
         open={discardDialogOpen}
         onContinue={onContinue}
         onClose={onClose}
+      />
+      <ExportMeasureDialog
+        open={exportDialogOpen}
+        measure={props.measure}
+        onClose={() => setExportDialogOpen(false)}
+        onExport={handleExport}
       />
     </div>
   );
