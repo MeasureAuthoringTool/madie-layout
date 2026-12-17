@@ -67,6 +67,7 @@ const mockFormikInfo = {
 
 // Then, define all mocks
 jest.mock("@madie/madie-util", () => ({
+  ExportMeasureDialog: () => null,
   axios: {
     get: jest.fn(),
     post: jest.fn(),

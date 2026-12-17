@@ -44,6 +44,18 @@ jest.mock("@madie/madie-util", () => ({
   useFeatureFlags: jest.fn().mockReturnValue({
     MeasureReviewStatus: true,
   }),
+  ExportMeasureDialog: ({ open, onClose, onExport }) =>
+    open ? (
+      <div>
+        <button onClick={() => onExport("Executable Export")}>
+          Executable Export
+        </button>
+        <button onClick={() => onExport("Publishable Export")}>
+          Publishable Export
+        </button>
+        <button onClick={onClose}>Cancel</button>
+      </div>
+    ) : null,
 }));
 
 // Admin transfer tests moved to MeasureActionCenter.admin.test.tsx
@@ -406,7 +418,7 @@ describe("MeasureActionCenter Component", () => {
     const exportIcon = screen.getByTestId("export-action-btn");
     userEvent.click(exportIcon);
 
-    const exportForPublishingButton = await screen.findByRole("menuitem", {
+    const exportForPublishingButton = await screen.findByRole("button", {
       name: "Publishable Export",
     });
     userEvent.click(exportForPublishingButton);
@@ -434,7 +446,7 @@ describe("MeasureActionCenter Component", () => {
     const exportIcon = screen.getByTestId("export-action-btn");
     userEvent.click(exportIcon);
 
-    const exportButton = await screen.findByRole("menuitem", {
+    const exportButton = await screen.findByRole("button", {
       name: "Executable Export",
     });
     userEvent.click(exportButton);
@@ -448,7 +460,7 @@ describe("MeasureActionCenter Component", () => {
     expect(event.type).toEqual("export-measure");
   });
 
-  it("should display discard dialog when a user has unsaved changes", async () => {
+  it("closes the export dialog on Cancel without exporting", async () => {
     render(
       <MeasureActionCenter
         canEdit={true}
@@ -456,22 +468,14 @@ describe("MeasureActionCenter Component", () => {
         canDelete={false}
       />
     );
-    const actionCenterButton = screen.getByLabelText("Measure action center");
-    userEvent.click(actionCenterButton);
+    userEvent.click(screen.getByLabelText("Measure action center"));
+    userEvent.click(screen.getByTestId("export-action-btn"));
+    userEvent.click(await screen.findByRole("button", { name: "Cancel" }));
 
-    const exportIcon = screen.getByTestId("export-action-btn");
-    userEvent.click(exportIcon);
-
-    const exportForPublishingButton = await screen.findByRole("menuitem", {
-      name: "Publishable Export",
-    });
-
-    userEvent.click(exportForPublishingButton);
-    expect(dispatchEventSpy).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: "export-measure",
-      })
-    );
+    expect(
+      screen.queryByRole("button", { name: "Executable Export" })
+    ).not.toBeInTheDocument();
+    expect(dispatchEventSpy).not.toHaveBeenCalled();
   });
 
   it("should trigger view-humanreadable event when 'View human readable' action is clicked", () => {
